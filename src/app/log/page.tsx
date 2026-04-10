@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Mic, Send, History, Loader2, Utensils, Activity, PlusCircle, CheckCircle2 } from "lucide-react";
-import { logVoiceActivity, VoiceActivityOutput } from "@/ai/flows/voice-activity-logging-flow";
+import { Card, CardContent } from "@/components/ui/card";
+import { History, Loader2, Utensils, Activity, PlusCircle, CheckCircle2, Send } from "lucide-react";
+import { logVoiceActivity } from "@/ai/flows/voice-activity-logging-flow";
+import type { VoiceActivityOutput } from "@/ai/flows/voice-activity-logging-flow";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
@@ -49,11 +50,15 @@ export default function VoiceLogger() {
   const toggleRecording = () => {
     if (!isRecording) {
       setIsRecording(true);
-      // Simulate real-time transcription start
     } else {
       setIsRecording(false);
-      // Simulate end
-      setTranscript("I just finished a 30 minute high intensity yoga session with sun salutations and warrior poses.");
+      const simulations = [
+        "I just finished a 30 minute high intensity yoga session with sun salutations and warrior poses.",
+        "I had a bowl of oatmeal with blueberries and a cup of coffee for breakfast.",
+        "Walked the dog for 20 minutes around the park.",
+        "I ate a chicken salad with avocado and balsamic dressing for lunch."
+      ];
+      setTranscript(simulations[Math.floor(Math.random() * simulations.length)]);
     }
   };
 
@@ -155,7 +160,7 @@ export default function VoiceLogger() {
                         {log.activityType === 'other' && (
                           <>
                             <Badge variant="outline">{log.category}</Badge>
-                            <p className="text-xs text-muted-foreground">{log.notes}</p>
+                            {log.notes && <p className="text-xs text-muted-foreground">{log.notes}</p>}
                           </>
                         )}
                       </div>

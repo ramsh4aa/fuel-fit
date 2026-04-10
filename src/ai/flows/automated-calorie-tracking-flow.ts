@@ -1,10 +1,6 @@
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for estimating calories burned during a workout session.
- *
- * - estimateCalories - A function that handles the calorie estimation process.
- * - AutomatedCalorieTrackingInput - The input type for the estimateCalories function.
- * - AutomatedCalorieTrackingOutput - The return type for the estimateCalories function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -29,9 +25,6 @@ const AutomatedCalorieTrackingInputSchema = z.object({
       'The user\'s weight in kilograms, used for a more accurate calorie estimation.'
     ),
 });
-export type AutomatedCalorieTrackingInput = z.infer<
-  typeof AutomatedCalorieTrackingInputSchema
->;
 
 const AutomatedCalorieTrackingOutputSchema = z.object({
   estimatedCaloriesBurned: z
@@ -42,15 +35,9 @@ const AutomatedCalorieTrackingOutputSchema = z.object({
     .optional()
     .describe('An optional explanation of how the calorie estimate was derived.'),
 });
-export type AutomatedCalorieTrackingOutput = z.infer<
-  typeof AutomatedCalorieTrackingOutputSchema
->;
 
-export async function estimateCalories(
-  input: AutomatedCalorieTrackingInput
-): Promise<AutomatedCalorieTrackingOutput> {
-  return automatedCalorieTrackingFlow(input);
-}
+export type AutomatedCalorieTrackingInput = z.infer<typeof AutomatedCalorieTrackingInputSchema>;
+export type AutomatedCalorieTrackingOutput = z.infer<typeof AutomatedCalorieTrackingOutputSchema>;
 
 const estimateCaloriesPrompt = ai.definePrompt({
   name: 'estimateCaloriesPrompt',
@@ -65,7 +52,7 @@ Movement Intensity: {{{movementIntensity}}}
 Duration: {{{durationMinutes}}} minutes
 {{#if userWeightKg}}User Weight: {{{userWeightKg}}} kg{{/if}}
 
-Provide the estimated calories burned as a whole number. If user weight is not provided, use an average adult weight for your calculation. Justify your estimate briefly in the explanation field.`,
+Provide the estimated calories burned as a whole number. Justify your estimate briefly in the explanation field.`,
 });
 
 const automatedCalorieTrackingFlow = ai.defineFlow(
@@ -82,3 +69,7 @@ const automatedCalorieTrackingFlow = ai.defineFlow(
     return output;
   }
 );
+
+export async function estimateCalories(input: AutomatedCalorieTrackingInput): Promise<AutomatedCalorieTrackingOutput> {
+  return await automatedCalorieTrackingFlow(input);
+}

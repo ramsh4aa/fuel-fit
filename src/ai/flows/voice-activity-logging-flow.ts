@@ -1,11 +1,7 @@
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for voice-based activity logging.
- * It converts a transcribed voice message into a structured log entry for meals, workouts, or other activities.
- *
- * - logVoiceActivity - A function that processes a voice transcript and returns a structured activity log.
- * - VoiceActivityInput - The input type for the logVoiceActivity function.
- * - VoiceActivityOutput - The return type for the logVoiceActivity function.
+ * It converts a transcribed voice message into a structured log entry.
  */
 
 import { ai } from '@/ai/genkit';
@@ -14,7 +10,6 @@ import { z } from 'genkit';
 const VoiceActivityInputSchema = z.object({
   voiceTranscript: z.string().describe('The transcribed voice message describing a meal, workout, or daily activity.'),
 });
-export type VoiceActivityInput = z.infer<typeof VoiceActivityInputSchema>;
 
 const MealLogSchema = z.object({
   activityType: z.literal('meal'),
@@ -45,6 +40,8 @@ const VoiceActivityOutputSchema = z.discriminatedUnion('activityType', [
   WorkoutLogSchema,
   OtherActivityLogSchema,
 ]);
+
+export type VoiceActivityInput = z.infer<typeof VoiceActivityInputSchema>;
 export type VoiceActivityOutput = z.infer<typeof VoiceActivityOutputSchema>;
 
 const prompt = ai.definePrompt({
@@ -55,24 +52,6 @@ const prompt = ai.definePrompt({
 
 Identify the activity type (meal, workout, or other) and populate the corresponding fields.
 The 'description' field should always contain the original voice transcript.
-
-If the activity is a meal:
-- Set 'activityType' to 'meal'.
-- List the individual food items in the 'foodItems' array.
-- Determine the 'mealType' (breakfast, lunch, dinner, snack, or other).
-- Estimate the 'estimatedCalories' as a number if possible, otherwise omit this field.
-
-If the activity is a workout:
-- Set 'activityType' to 'workout'.
-- Identify the 'workoutType' (e.g., yoga, strength training, cardio, stretching, other).
-- Estimate the 'durationMinutes' as a number.
-- List the specific exercises performed in the 'exercises' array.
-- Determine the 'intensity' (low, medium, or high).
-
-If the activity is anything else:
-- Set 'activityType' to 'other'.
-- Provide a general 'category' for the activity (e.g., sleep, meditation, daily activity).
-- Add any additional 'notes' about the activity.
 
 Ensure all output adheres strictly to the provided JSON schema.
 
@@ -87,10 +66,11 @@ const voiceActivityLoggingFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) throw new Error('No output from activity logging model');
+    return output;
   }
 );
 
 export async function logVoiceActivity(input: VoiceActivityInput): Promise<VoiceActivityOutput> {
-  return voiceActivityLoggingFlow(input);
+  return await voiceActivityLoggingFlow(input);
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Video, VideoOff, Play, CheckCircle2, AlertCircle, RefreshCw, Volume2 } from "lucide-react";
-import { realTimePoseCorrection, RealTimePoseCorrectionOutput } from "@/ai/flows/real-time-pose-correction-flow";
+import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2 } from "lucide-react";
+import { realTimePoseCorrection } from "@/ai/flows/real-time-pose-correction-flow";
+import type { RealTimePoseCorrectionOutput } from "@/ai/flows/real-time-pose-correction-flow";
 import { estimateCalories } from "@/ai/flows/automated-calorie-tracking-flow";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
@@ -28,14 +29,12 @@ export default function PoseCoach() {
   const [isSessionComplete, setIsSessionComplete] = useState(false);
   const [calorieData, setCalorieData] = useState<{ calories: number; explanation?: string } | null>(null);
 
-  // Simulation interval for "CV analysis"
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isCameraActive && !isSessionComplete) {
       interval = setInterval(async () => {
         setIsProcessing(true);
         try {
-          // Simulate CV input based on pose
           const simulatedDescriptions: Record<string, string> = {
             "Warrior II": "Front knee is bent at 80 degrees, back leg is straight, arms are parallel to the floor but right arm is slightly lower than ideal.",
             "Downward Dog": "Spine is rounded, heels are 3 inches off the ground, hands are shoulder-width apart.",
@@ -65,7 +64,7 @@ export default function PoseCoach() {
     if (progress >= 100 && !isSessionComplete) {
       handleCompleteSession();
     }
-  }, [progress]);
+  }, [progress, isSessionComplete]);
 
   const handleCompleteSession = async () => {
     setIsSessionComplete(true);
@@ -129,7 +128,6 @@ export default function PoseCoach() {
       </header>
 
       <div className="grid md:grid-cols-3 gap-6">
-        {/* Camera Simulation View */}
         <Card className="md:col-span-2 overflow-hidden bg-black aspect-video relative flex items-center justify-center border-none shadow-xl">
           {!isCameraActive && !isSessionComplete ? (
             <div className="text-center space-y-4">
@@ -161,10 +159,8 @@ export default function PoseCoach() {
             </div>
           ) : (
             <>
-              {/* Simulated Camera Feed Background */}
               <div className="absolute inset-0 opacity-40 bg-[url('https://picsum.photos/seed/yoga-studio/1280/720')] bg-cover bg-center" />
               
-              {/* Skeleton Overlay Placeholder */}
               <div className="absolute inset-0 flex items-center justify-center">
                  <div className="relative w-64 h-96 border-2 border-white/20 rounded-full flex flex-col items-center pt-8">
                     <div className="w-12 h-12 rounded-full border-2 border-accent mb-2 animate-pulse" />
@@ -176,7 +172,6 @@ export default function PoseCoach() {
                  </div>
               </div>
 
-              {/* Real-time HUD */}
               <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none">
                 <Badge className="bg-black/50 backdrop-blur-md text-white border-none py-1.5 px-3">
                   <div className="w-2 h-2 rounded-full bg-accent mr-2 animate-pulse" />
@@ -189,7 +184,6 @@ export default function PoseCoach() {
                 )}
               </div>
 
-              {/* Instant Feedback Overlay */}
               {feedback && !feedback.isPoseCorrect && (
                 <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[90%] bg-destructive/90 backdrop-blur-md text-white p-4 rounded-xl flex items-center gap-3 animate-in slide-in-from-bottom-4">
                   <AlertCircle className="h-6 w-6 shrink-0" />
@@ -213,7 +207,6 @@ export default function PoseCoach() {
           )}
         </Card>
 
-        {/* Instructions & Coaching Panel */}
         <div className="space-y-4">
           <Card>
             <CardHeader className="pb-2">
