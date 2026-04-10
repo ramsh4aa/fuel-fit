@@ -40,7 +40,7 @@ const OtherActivityLogSchema = z.object({
   notes: z.string().describe('Any additional notes about the activity.'),
 });
 
-export const VoiceActivityOutputSchema = z.discriminatedUnion('activityType', [
+const VoiceActivityOutputSchema = z.discriminatedUnion('activityType', [
   MealLogSchema,
   WorkoutLogSchema,
   OtherActivityLogSchema,
