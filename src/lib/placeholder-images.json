@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-yoga",
+      "description": "Person doing yoga in a bright studio",
+      "imageUrl": "https://picsum.photos/seed/yoga1/1200/600",
+      "imageHint": "yoga studio"
+    },
+    {
+      "id": "yoga-warrior",
+      "description": "Warrior pose yoga",
+      "imageUrl": "https://picsum.photos/seed/yoga2/600/400",
+      "imageHint": "warrior pose"
+    },
+    {
+      "id": "yoga-meditation",
+      "description": "Person meditating peacefully",
+      "imageUrl": "https://picsum.photos/seed/yoga3/600/400",
+      "imageHint": "meditation yoga"
+    },
+    {
+      "id": "strength-training",
+      "description": "Person lifting weights",
+      "imageUrl": "https://picsum.photos/seed/fitness1/600/400",
+      "imageHint": "strength training"
+    },
+    {
+      "id": "cardio-workout",
+      "description": "Person running or doing cardio",
+      "imageUrl": "https://picsum.photos/seed/fitness2/600/400",
+      "imageHint": "cardio workout"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User profile avatar",
+      "imageUrl": "https://picsum.photos/seed/user1/200/200",
+      "imageHint": "person portrait"
+    }
+  ]
 }
