@@ -3,68 +3,68 @@
     {
       "id": "hero-yoga",
       "description": "Person doing yoga in a bright studio",
-      "imageUrl": "https://picsum.photos/seed/yoga1/1200/600",
+      "imageUrl": "https://picsum.photos/seed/yoga-hero-1/1200/600",
       "imageHint": "yoga studio"
     },
     {
       "id": "yoga-warrior",
       "description": "Warrior pose yoga",
-      "imageUrl": "https://picsum.photos/seed/yoga2/600/400",
+      "imageUrl": "https://picsum.photos/seed/yoga-warrior-2/600/400",
       "imageHint": "warrior pose"
     },
     {
       "id": "yoga-meditation",
       "description": "Person meditating peacefully",
-      "imageUrl": "https://picsum.photos/seed/yoga3/600/400",
+      "imageUrl": "https://picsum.photos/seed/meditation-3/600/400",
       "imageHint": "meditation yoga"
     },
     {
       "id": "strength-training",
       "description": "Person lifting weights",
-      "imageUrl": "https://picsum.photos/seed/fitness1/600/400",
+      "imageUrl": "https://picsum.photos/seed/strength-1/600/400",
       "imageHint": "strength training"
     },
     {
       "id": "cardio-workout",
       "description": "Person running or doing cardio",
-      "imageUrl": "https://picsum.photos/seed/fitness2/600/400",
+      "imageUrl": "https://picsum.photos/seed/cardio-1/600/400",
       "imageHint": "cardio workout"
     },
     {
       "id": "user-avatar",
       "description": "User profile avatar",
-      "imageUrl": "https://picsum.photos/seed/user1/200/200",
+      "imageUrl": "https://picsum.photos/seed/avatar-99/200/200",
       "imageHint": "person portrait"
     },
     {
       "id": "warrior-2-ref",
-      "description": "Reference for Warrior II pose",
-      "imageUrl": "https://picsum.photos/seed/warrior2ref/1200/675",
+      "description": "Reference for Warrior II pose showing horizontal alignment",
+      "imageUrl": "https://picsum.photos/seed/warrior2-ref-99/1200/675",
       "imageHint": "warrior pose"
     },
     {
       "id": "down-dog-ref",
-      "description": "Reference for Downward Dog pose",
-      "imageUrl": "https://picsum.photos/seed/downdogref/1200/675",
-      "imageHint": "yoga dog"
+      "description": "Reference for Downward Dog pose showing triangle shape",
+      "imageUrl": "https://picsum.photos/seed/downdog-ref-99/1200/675",
+      "imageHint": "downward dog"
     },
     {
       "id": "tree-pose-ref",
-      "description": "Reference for Tree Pose",
-      "imageUrl": "https://picsum.photos/seed/treeref/1200/675",
+      "description": "Reference for Tree Pose showing balance",
+      "imageUrl": "https://picsum.photos/seed/tree-ref-99/1200/675",
       "imageHint": "tree pose"
     },
     {
       "id": "plank-ref",
-      "description": "Reference for Plank pose",
-      "imageUrl": "https://picsum.photos/seed/plankref/1200/675",
+      "description": "Reference for Plank pose showing straight body",
+      "imageUrl": "https://picsum.photos/seed/plank-ref-99/1200/675",
       "imageHint": "plank exercise"
     },
     {
       "id": "cobra-ref",
-      "description": "Reference for Cobra pose",
-      "imageUrl": "https://picsum.photos/seed/cobraref/1200/675",
-      "imageHint": "cobra stretch"
+      "description": "Reference for Cobra pose showing back extension",
+      "imageUrl": "https://picsum.photos/seed/cobra-ref-99/1200/675",
+      "imageHint": "cobra yoga"
     }
   ]
 }

@@ -49,12 +49,11 @@ const loggingPrompt = ai.definePrompt({
   name: 'voiceActivityLoggingPrompt',
   input: { schema: VoiceActivityInputSchema },
   output: { schema: VoiceActivityOutputSchema },
-  prompt: `You are an AI assistant designed to log daily activities from spoken descriptions. Your task is to analyze the provided voice transcript and extract structured information about meals, workouts, or other daily activities.
+  prompt: `You are an AI assistant designed to log daily activities from spoken descriptions. 
+Your task is to analyze the provided voice transcript and extract structured information about meals, workouts, or other daily activities.
 
 Identify the activity type (meal, workout, or other) and populate the corresponding fields.
 The 'description' field should always contain the original voice transcript.
-
-Ensure all output adheres strictly to the provided JSON schema.
 
 Voice Transcript: "{{{voiceTranscript}}}"`,
 });
@@ -72,6 +71,10 @@ const voiceActivityLoggingFlow = ai.defineFlow(
   }
 );
 
+/**
+ * Wrapper for the voice activity logging flow.
+ * Next.js Server Actions must only export asynchronous functions.
+ */
 export async function logVoiceActivity(input: VoiceActivityInput): Promise<VoiceActivityOutput> {
   return await voiceActivityLoggingFlow(input);
 }

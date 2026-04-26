@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2, Info, Eye } from "lucide-react";
+import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2, Info, Eye, Play } from "lucide-react";
 import { realTimePoseCorrection } from "@/ai/flows/real-time-pose-correction-flow";
 import { estimateCalories } from "@/ai/flows/automated-calorie-tracking-flow";
 import { cn } from "@/lib/utils";
@@ -17,11 +17,11 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "bSTvE6G_Wps", refImageId: "warrior-2-ref" },
-  { name: "Downward Dog", videoId: "6fMAt6u2C-U", refImageId: "down-dog-ref" },
-  { name: "Tree Pose", videoId: "wdln9qWYloU", refImageId: "tree-pose-ref" },
-  { name: "Plank", videoId: "TvxNkmjdhMM", refImageId: "plank-ref" },
-  { name: "Cobra", videoId: "fOdrW7nf9gw", refImageId: "cobra-ref" }
+  { name: "Warrior II", videoId: "4f4y7v_6IEY", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "j97HKoSTrSg", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "3_S8rE1v2yE", refImageId: "tree-pose-ref" },
+  { name: "Plank", videoId: "7X6m539S_aU", refImageId: "plank-ref" },
+  { name: "Cobra", videoId: "8n_A8IIdpCc", refImageId: "cobra-ref" }
 ];
 
 export default function PoseCoach() {
@@ -31,11 +31,10 @@ export default function PoseCoach() {
   const animationRef = useRef<number | null>(null);
   
   const [isCameraActive, setIsCameraActive] = useState(false);
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [selectedPose, setSelectedPose] = useState(YOGA_POSES[0]);
   const [isProcessingAI, setIsProcessingAI] = useState(false);
   const [accuracy, setAccuracy] = useState(0);
-  const [feedback, setFeedback] = useState<string>("Align your body to start...");
+  const [feedback, setFeedback] = useState("Align your body to start...");
   const [aiCoachFeedback, setAiCoachFeedback] = useState<{ verbal: string, areas: string[] } | null>(null);
   const [progress, setProgress] = useState(0);
   const [isSessionComplete, setIsSessionComplete] = useState(false);
@@ -76,14 +75,12 @@ export default function PoseCoach() {
     }
   }, [isSessionComplete, selectedPose.name, stopCamera]);
 
-  // Completion Watcher Effect
   useEffect(() => {
     if (progress >= 100 && !isSessionComplete && isCameraActive) {
       handleCompleteSession();
     }
   }, [progress, isSessionComplete, isCameraActive, handleCompleteSession]);
 
-  // Load MediaPipe Model
   useEffect(() => {
     async function loadPoseModel() {
       try {
@@ -110,7 +107,6 @@ export default function PoseCoach() {
     };
   }, [stopCamera]);
 
-  // Periodic AI Coach Feedback
   useEffect(() => {
     let aiInterval: NodeJS.Timeout;
     if (isCameraActive && !isSessionComplete) {
@@ -132,7 +128,7 @@ export default function PoseCoach() {
             setIsProcessingAI(false);
           }
         }
-      }, 10000); // Slower interval for better UX
+      }, 10000);
     }
     return () => clearInterval(aiInterval);
   }, [isCameraActive, selectedPose, isSessionComplete, accuracy, feedback]);
@@ -140,7 +136,6 @@ export default function PoseCoach() {
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         videoRef.current.onloadeddata = () => {
@@ -151,13 +146,82 @@ export default function PoseCoach() {
       }
     } catch (err) {
       console.error("Camera access error:", err);
-      setHasCameraPermission(false);
       toast({
         variant: "destructive",
         title: "Camera Access Denied",
         description: "Please allow camera permissions to use the AI Coach."
       });
     }
+  };
+
+  const analyzePose = (landmarks: any[], poseName: string) => {
+    const leftShoulder = landmarks[11];
+    const rightShoulder = landmarks[12];
+    const leftWrist = landmarks[15];
+    const rightWrist = landmarks[16];
+    const leftHip = landmarks[23];
+    const rightHip = landmarks[24];
+    const leftKnee = landmarks[25];
+    const rightKnee = landmarks[26];
+    const leftAnkle = landmarks[27];
+    const rightAnkle = landmarks[28];
+
+    let score = 0;
+    let tips = [];
+
+    if (poseName === "Warrior II") {
+      const leftArmLevel = Math.abs(leftWrist.y - leftShoulder.y) < 0.12;
+      const rightArmLevel = Math.abs(rightWrist.y - rightShoulder.y) < 0.12;
+      const shouldersLevel = Math.abs(leftShoulder.y - rightShoulder.y) < 0.08;
+      const frontKneeBent = Math.abs(leftKnee.x - leftAnkle.x) < 0.18;
+
+      if (leftArmLevel) score += 25; else tips.push("Level your left arm.");
+      if (rightArmLevel) score += 25; else tips.push("Level your right arm.");
+      if (shouldersLevel) score += 25; else tips.push("Keep shoulders even.");
+      if (frontKneeBent) score += 25; else tips.push("Deepen your front knee bend.");
+    } 
+    else if (poseName === "Tree Pose") {
+      const handsHigh = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y;
+      const upright = Math.abs(leftShoulder.x - leftHip.x) < 0.15;
+      const balanced = Math.abs(leftAnkle.x - rightAnkle.x) < 0.35;
+
+      if (handsHigh) score += 35; else tips.push("Reach arms higher.");
+      if (upright) score += 35; else tips.push("Stand taller.");
+      if (balanced) score += 30; else tips.push("Steady your balance.");
+    } 
+    else if (poseName === "Plank") {
+      const hipAlignment = Math.abs(leftShoulder.y - leftHip.y) < 0.18;
+      const kneeAlignment = Math.abs(leftHip.y - leftKnee.y) < 0.18;
+      const fullAlignment = Math.abs(leftShoulder.y - leftAnkle.y) < 0.35;
+
+      if (hipAlignment) score += 35; else tips.push("Lower your hips.");
+      if (kneeAlignment) score += 35; else tips.push("Engage your legs.");
+      if (fullAlignment) score += 30; else tips.push("Keep a straight line.");
+    }
+    else if (poseName === "Downward Dog") {
+      const hipsUp = leftHip.y < leftShoulder.y;
+      const spineExtended = leftWrist.y > leftShoulder.y;
+      const heelsDown = Math.abs(leftKnee.y - leftAnkle.y) > 0.15;
+
+      if (hipsUp) score += 35; else tips.push("Lift hips to ceiling.");
+      if (spineExtended) score += 35; else tips.push("Push through palms.");
+      if (heelsDown) score += 30; else tips.push("Press heels down.");
+    }
+    else if (poseName === "Cobra") {
+      const lift = leftShoulder.y < leftHip.y;
+      const palmsDown = leftWrist.y > leftShoulder.y;
+      const lowHips = leftHip.y > leftShoulder.y;
+
+      if (lift) score += 40; else tips.push("Lift chest forward.");
+      if (palmsDown) score += 30; else tips.push("Hands under shoulders.");
+      if (lowHips) score += 30; else tips.push("Relax hips down.");
+    }
+
+    const finalScore = Math.min(score, 100);
+    return {
+      accuracy: finalScore,
+      feedback: finalScore >= 85 ? "Hold this position!" : (tips[0] || "Adjust slightly.")
+    };
   };
 
   const detectPose = () => {
@@ -175,7 +239,6 @@ export default function PoseCoach() {
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-
     const results = landmarker.detectForVideo(video, performance.now());
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -183,95 +246,18 @@ export default function PoseCoach() {
     if (results.landmarks && results.landmarks.length > 0) {
       const landmarks = results.landmarks[0];
       const drawingUtils = new DrawingUtils(ctx);
-
       drawingUtils.drawConnectors(landmarks, PoseLandmarker.POSE_CONNECTIONS, { color: "hsl(var(--accent))", lineWidth: 4 });
       drawingUtils.drawLandmarks(landmarks, { color: "#ffffff", lineWidth: 2, radius: 4 });
 
       const analysis = analyzePose(landmarks, selectedPose.name);
       setFeedback(analysis.feedback);
       setAccuracy(analysis.accuracy);
-      
-      if (analysis.accuracy > 85) {
-        setProgress(prev => Math.min(prev + 0.2, 100));
-      }
+      if (analysis.accuracy > 85) setProgress(prev => Math.min(prev + 0.2, 100));
     } else {
-      setFeedback("Body not detected. Step back.");
+      setFeedback("Step back into frame.");
       setAccuracy(0);
     }
-
     animationRef.current = requestAnimationFrame(detectPose);
-  };
-
-  const analyzePose = (landmarks: any[], poseName: string) => {
-    const leftShoulder = landmarks[11];
-    const rightShoulder = landmarks[12];
-    const leftElbow = landmarks[13];
-    const rightElbow = landmarks[14];
-    const leftWrist = landmarks[15];
-    const rightWrist = landmarks[16];
-    const leftHip = landmarks[23];
-    const rightHip = landmarks[24];
-    const leftKnee = landmarks[25];
-    const rightKnee = landmarks[26];
-    const leftAnkle = landmarks[27];
-    const rightAnkle = landmarks[28];
-
-    let score = 0;
-    let tips = [];
-
-    if (poseName === "Warrior II") {
-      const leftArmStraight = Math.abs(leftWrist.y - leftShoulder.y) < 0.12 && Math.abs(leftElbow.y - leftShoulder.y) < 0.12;
-      const rightArmStraight = Math.abs(rightWrist.y - rightShoulder.y) < 0.12 && Math.abs(rightElbow.y - rightShoulder.y) < 0.12;
-      const shouldersOpen = Math.abs(leftShoulder.y - rightShoulder.y) < 0.08;
-      const frontKneeBent = Math.abs(leftKnee.x - leftAnkle.x) < 0.18;
-
-      if (leftArmStraight) score += 25; else tips.push("Straighten your left arm.");
-      if (rightArmStraight) score += 25; else tips.push("Straighten your right arm.");
-      if (shouldersOpen) score += 25; else tips.push("Keep shoulders level.");
-      if (frontKneeBent) score += 25; else tips.push("Bend your front knee over ankle.");
-    } 
-    else if (poseName === "Tree Pose") {
-      const handsHigh = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y;
-      const bodyUpright = Math.abs(leftShoulder.x - leftHip.x) < 0.15;
-      const standingStable = Math.abs(leftAnkle.x - rightAnkle.x) < 0.35;
-
-      if (handsHigh) score += 35; else tips.push("Raise hands higher.");
-      if (bodyUpright) score += 35; else tips.push("Stay upright.");
-      if (standingStable) score += 30; else tips.push("Find your center.");
-    } 
-    else if (poseName === "Plank") {
-      const shoulderHipAligned = Math.abs(leftShoulder.y - leftHip.y) < 0.18;
-      const hipKneeAligned = Math.abs(leftHip.y - leftKnee.y) < 0.18;
-      const bodyStraight = Math.abs(leftShoulder.y - leftAnkle.y) < 0.35;
-
-      if (shoulderHipAligned) score += 35; else tips.push("Lower your hips.");
-      if (hipKneeAligned) score += 35; else tips.push("Straighten your legs.");
-      if (bodyStraight) score += 30; else tips.push("Keep body in a line.");
-    }
-    else if (poseName === "Downward Dog") {
-      const hipsHigh = leftHip.y < leftShoulder.y && rightHip.y < rightShoulder.y;
-      const armsExtended = leftWrist.y > leftShoulder.y && rightWrist.y > rightShoulder.y;
-      const legsStraight = Math.abs(leftKnee.y - leftAnkle.y) > 0.15;
-
-      if (hipsHigh) score += 35; else tips.push("Lift hips higher.");
-      if (armsExtended) score += 35; else tips.push("Extend arms forward.");
-      if (legsStraight) score += 30; else tips.push("Straighten your legs.");
-    }
-    else if (poseName === "Cobra") {
-      const chestLifted = leftShoulder.y < leftHip.y;
-      const armsSupporting = leftWrist.y > leftShoulder.y;
-      const hipsLow = leftHip.y > leftShoulder.y;
-
-      if (chestLifted) score += 40; else tips.push("Lift chest upward.");
-      if (armsSupporting) score += 30; else tips.push("Hands under shoulders.");
-      if (hipsLow) score += 30; else tips.push("Hips close to floor.");
-    }
-
-    const finalScore = Math.min(score, 100);
-    return {
-      accuracy: finalScore,
-      feedback: finalScore >= 85 ? "Excellent posture! Hold it." : (tips[0] || "Adjust slightly.")
-    };
   };
 
   const resetSession = () => {
@@ -283,7 +269,7 @@ export default function PoseCoach() {
     startCamera();
   };
 
-  const refImage = PlaceHolderImages.find(img => img.id === selectedPose.refImageId);
+  const refImage = useMemo(() => PlaceHolderImages.find(img => img.id === selectedPose.refImageId), [selectedPose]);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-10">
@@ -292,7 +278,7 @@ export default function PoseCoach() {
           <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
             <Video className="h-8 w-8" /> AI Pose Coach
           </h1>
-          <p className="text-muted-foreground text-sm">Real-time computer vision coaching</p>
+          <p className="text-muted-foreground text-sm">Real-time computer vision analysis</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           {YOGA_POSES.map(pose => (
@@ -316,25 +302,16 @@ export default function PoseCoach() {
 
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
-          {/* Tracker Rectangle */}
           <Card className="overflow-hidden bg-black aspect-video relative flex items-center justify-center border-none shadow-xl rounded-2xl">
-            <video
-              ref={videoRef}
-              className="absolute inset-0 w-full h-full object-cover mirror-x"
-              playsInline
-              muted
-            />
-            <canvas
-              ref={canvasRef}
-              className="absolute inset-0 w-full h-full object-cover mirror-x"
-            />
-
+            <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover mirror-x" playsInline muted />
+            <canvas ref={canvasRef} className="absolute inset-0 w-full h-full object-cover mirror-x" />
+            
             {!isCameraActive && !isSessionComplete && (
               <div className="z-10 text-center space-y-4 bg-black/60 p-8 rounded-2xl backdrop-blur-sm">
                 <VideoOff className="h-16 w-16 text-white/50 mx-auto" />
-                <p className="text-white font-medium">Ready to start your {selectedPose.name} session?</p>
+                <p className="text-white font-medium">Ready to master {selectedPose.name}?</p>
                 <Button onClick={startCamera} className="bg-accent hover:bg-accent/90 text-white px-8 h-12 rounded-xl">
-                  Start Coaching
+                  Start Session
                 </Button>
               </div>
             )}
@@ -342,17 +319,14 @@ export default function PoseCoach() {
             {isSessionComplete && (
               <div className="absolute inset-0 z-20 bg-primary/95 flex flex-col items-center justify-center text-white p-6 text-center animate-in zoom-in duration-300">
                 <CheckCircle2 className="h-24 w-24 text-accent mb-4" />
-                <h2 className="text-4xl font-bold mb-2">Great Work!</h2>
-                <p className="mb-6 max-w-xs text-white/90">Your form was highly consistent throughout the session.</p>
-                
+                <h2 className="text-4xl font-bold mb-2">Well Done!</h2>
                 {calorieData && (
                   <div className="bg-white/10 p-6 rounded-2xl mb-8 w-full max-w-md backdrop-blur-md">
-                    <p className="text-xs uppercase tracking-widest text-white/60 mb-1">Calories Burned</p>
+                    <p className="text-xs uppercase tracking-widest text-white/60 mb-1">Estimated Burn</p>
                     <p className="text-5xl font-bold text-accent mb-2">{calorieData.calories} kcal</p>
-                    {calorieData.explanation && <p className="text-sm italic text-white/70">{calorieData.explanation}</p>}
+                    <p className="text-sm italic text-white/70">{calorieData.explanation}</p>
                   </div>
                 )}
-
                 <Button onClick={resetSession} variant="outline" className="text-white border-white hover:bg-white/10 h-12 px-8 rounded-xl">
                   <RefreshCw className="mr-2 h-5 w-5" /> Practice Again
                 </Button>
@@ -367,7 +341,7 @@ export default function PoseCoach() {
                 </Badge>
                 {isProcessingAI && (
                   <Badge variant="outline" className="bg-primary/20 backdrop-blur-md text-white border-white/20">
-                    <RefreshCw className="h-3 w-3 mr-2 animate-spin" /> AI Coach Thinking...
+                    <RefreshCw className="h-3 w-3 mr-2 animate-spin" /> Coach thinking...
                   </Badge>
                 )}
               </div>
@@ -380,34 +354,29 @@ export default function PoseCoach() {
               )}>
                 {accuracy > 85 ? <CheckCircle2 className="h-6 w-6" /> : <AlertCircle className="h-6 w-6" />}
                 <div>
-                  <p className="font-bold text-sm tracking-tight">{accuracy > 85 ? "PERFECT FORM" : "ADJUST YOUR POSE"}</p>
+                  <p className="font-bold text-sm">{accuracy > 85 ? "PERFECT FORM" : "ADJUST YOUR FORM"}</p>
                   <p className="text-xs opacity-90">{feedback}</p>
                 </div>
               </div>
             )}
           </Card>
 
-          {/* Reference Image - Horizontal, Same Dimensions as Tracker */}
-          <Card className="overflow-hidden border-none shadow-lg rounded-2xl">
-            <CardHeader className="bg-muted/30 py-3">
-              <CardTitle className="text-sm flex items-center gap-2">
+          <Card className="overflow-hidden border-none shadow-lg rounded-2xl bg-card">
+            <CardHeader className="py-3 px-6 flex flex-row items-center justify-between border-b bg-muted/30">
+              <CardTitle className="text-base flex items-center gap-2">
                 <Eye className="h-4 w-4 text-primary" /> Target Alignment Reference
               </CardTitle>
+              <Badge variant="secondary" className="font-mono text-[10px]">{selectedPose.name}</Badge>
             </CardHeader>
             <div className="relative aspect-video w-full bg-muted">
               {refImage && (
-                <Image 
-                  src={refImage.imageUrl} 
-                  alt={refImage.description} 
-                  fill 
-                  className="object-cover"
-                  data-ai-hint={refImage.imageHint}
-                />
+                <Image src={refImage.imageUrl} alt={selectedPose.name} fill className="object-cover" data-ai-hint={refImage.imageHint} />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-              <Badge className="absolute bottom-4 left-4 bg-white/90 text-primary border-none">
-                IDEAL {selectedPose.name.toUpperCase()} FORM
-              </Badge>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-6 flex items-center gap-2">
+                <div className="h-1.5 w-8 bg-accent rounded-full" />
+                <span className="text-white text-xs font-bold uppercase tracking-wider">Ideal Form Guideline</span>
+              </div>
             </div>
           </Card>
 
@@ -418,7 +387,7 @@ export default function PoseCoach() {
                   <Volume2 className="h-5 w-5 text-accent" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-primary">AI COACH SAYS:</p>
+                  <p className="text-xs font-bold text-primary uppercase">Audio Coach Advice</p>
                   <p className="text-sm leading-relaxed">{aiCoachFeedback.verbal}</p>
                   <div className="flex gap-2 mt-2">
                     {aiCoachFeedback.areas.map(area => (
@@ -434,74 +403,70 @@ export default function PoseCoach() {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <Tabs defaultValue="progress" className="w-full">
+          <Tabs defaultValue="guide" className="w-full">
             <TabsList className="grid w-full grid-cols-2 rounded-xl h-12">
-              <TabsTrigger value="progress" className="rounded-lg">Progress</TabsTrigger>
               <TabsTrigger value="guide" className="rounded-lg">Video Guide</TabsTrigger>
+              <TabsTrigger value="stats" className="rounded-lg">Stats</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="progress" className="space-y-4 mt-4">
-              <Card className="rounded-2xl">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-lg flex items-center gap-2">Accuracy Meter</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2 text-center py-4">
-                    <span className="text-5xl font-bold text-primary">{Math.round(accuracy)}%</span>
-                    <Progress value={accuracy} className="h-3" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs font-medium">
-                      <span>Hold Progress</span>
-                      <span>{Math.floor(progress)}%</span>
-                    </div>
-                    <Progress value={progress} className="h-1.5 bg-muted" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-2xl bg-muted/30">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-bold flex items-center gap-2">
-                    <Info className="h-4 w-4" /> Coaching Tips
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="text-xs space-y-2 text-muted-foreground list-disc pl-4">
-                    <li>Stand 5-7 feet away from the camera.</li>
-                    <li>Ensure your full body is in the frame.</li>
-                    <li>Wear high-contrast clothing if possible.</li>
-                    <li>Maintain form to fill the progress bar.</li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="guide" className="mt-4">
-              {/* YouTube Guide - Horizontal (16:9) matching tracker aspect */}
-              <Card className="rounded-2xl overflow-hidden border-none shadow-lg">
-                <div className="aspect-video w-full bg-black">
+            <TabsContent value="guide" className="mt-4 space-y-4">
+              <Card className="rounded-2xl overflow-hidden border-none shadow-lg bg-black group relative">
+                <div className="aspect-video w-full relative">
                    <iframe
                     className="w-full h-full"
-                    src={`https://www.youtube.com/embed/${selectedPose.videoId}?autoplay=0&mute=1&loop=1&playlist=${selectedPose.videoId}`}
-                    title="Yoga Pose Guide"
+                    src={`https://www.youtube.com/embed/${selectedPose.videoId}?autoplay=0&mute=1&controls=1`}
+                    title="Yoga Guide"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
                 </div>
-                <div className="p-4 bg-primary text-white">
-                  <p className="font-bold">{selectedPose.name} Guide</p>
-                  <p className="text-xs opacity-80">Follow the trainer's alignment and breathing.</p>
+                <div className="p-4 bg-primary text-white flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-sm">{selectedPose.name} Masterclass</p>
+                    <p className="text-[10px] opacity-70">Follow professional alignment</p>
+                  </div>
+                  <Play className="h-5 w-5 text-accent fill-current" />
                 </div>
+              </Card>
+
+              <Card className="rounded-2xl bg-muted/30 border-none">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                    <Info className="h-3 w-3" /> Setup Tips
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-xs text-muted-foreground space-y-2">
+                  <p>• Place your device at chest height.</p>
+                  <p>• Ensure your entire mat is visible.</p>
+                  <p>• Side-view is best for {selectedPose.name}.</p>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="stats" className="mt-4 space-y-4">
+              <Card className="rounded-2xl border-none shadow-sm">
+                <CardContent className="pt-6 space-y-6">
+                  <div className="text-center space-y-2">
+                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Accuracy Meter</p>
+                    <p className="text-5xl font-black text-primary">{Math.round(accuracy)}%</p>
+                    <Progress value={accuracy} className="h-3" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-[10px] uppercase tracking-tighter font-bold">
+                      <span>Hold Completion</span>
+                      <span>{Math.floor(progress)}%</span>
+                    </div>
+                    <Progress value={progress} className="h-2 bg-muted" />
+                  </div>
+                </CardContent>
               </Card>
             </TabsContent>
           </Tabs>
-
-          <style jsx global>{`
-            .mirror-x { transform: scaleX(-1); }
-          `}</style>
         </div>
       </div>
+      <style jsx global>{`
+        .mirror-x { transform: scaleX(-1); }
+      `}</style>
     </div>
   );
 }
