@@ -17,11 +17,11 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "M-8v2I4e2fU", refImageId: "warrior-2-ref" },
-  { name: "Downward Dog", videoId: "j97GUfDltcc", refImageId: "down-dog-ref" },
-  { name: "Tree Pose", videoId: "0N8p4jXW7Sg", refImageId: "tree-pose-ref" },
-  { name: "Plank", videoId: "y0v_V207qfE", refImageId: "plank-ref" },
-  { name: "Cobra", videoId: "7wGvI9VInoU", refImageId: "cobra-ref" }
+  { name: "Warrior II", videoId: "dhN9G1U_t9A", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "6pG6u4N1j3Y", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "wdln9lY7pNo", refImageId: "tree-pose-ref" },
+  { name: "Plank", videoId: "Pv_V71o1P4k", refImageId: "plank-ref" },
+  { name: "Cobra", videoId: "fOdrW7nf9gw", refImageId: "cobra-ref" }
 ];
 
 export default function PoseCoach() {
@@ -54,28 +54,25 @@ export default function PoseCoach() {
     setIsSessionComplete(true);
     stopCamera();
     
-    // We delay the UI updates to avoid state-during-render issues
-    setTimeout(async () => {
-      toast({
-        title: "Session Complete!",
-        description: "You've mastered the form for this pose."
-      });
+    toast({
+      title: "Session Complete!",
+      description: "You've mastered the form for this pose."
+    });
 
-      try {
-        const calorieResult = await estimateCalories({
-          exerciseType: "Yoga - " + selectedPose.name,
-          movementIntensity: "medium",
-          durationMinutes: 5,
-          userWeightKg: 70
-        });
-        setCalorieData({
-          calories: calorieResult.estimatedCaloriesBurned,
-          explanation: calorieResult.explanation
-        });
-      } catch (e) {
-        console.error(e);
-      }
-    }, 100);
+    try {
+      const calorieResult = await estimateCalories({
+        exerciseType: "Yoga - " + selectedPose.name,
+        movementIntensity: "medium",
+        durationMinutes: 5,
+        userWeightKg: 70
+      });
+      setCalorieData({
+        calories: calorieResult.estimatedCaloriesBurned,
+        explanation: calorieResult.explanation
+      });
+    } catch (e) {
+      console.error(e);
+    }
   }, [isSessionComplete, selectedPose.name, stopCamera]);
 
   useEffect(() => {
