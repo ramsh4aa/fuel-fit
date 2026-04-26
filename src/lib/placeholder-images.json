@@ -38,33 +38,33 @@
     },
     {
       "id": "warrior-2-ref",
-      "description": "Professional yoga instructor in Warrior II pose",
-      "imageUrl": "https://picsum.photos/seed/warrior-2-yoga-pose/1200/675",
+      "description": "Yoga instructor in Warrior II pose",
+      "imageUrl": "https://picsum.photos/seed/warrior-pose-horizontal/1200/675",
       "imageHint": "warrior pose"
     },
     {
       "id": "down-dog-ref",
-      "description": "Professional yoga instructor in Downward Facing Dog pose",
-      "imageUrl": "https://picsum.photos/seed/downward-dog-yoga-pose/1200/675",
+      "description": "Yoga instructor in Downward Dog pose",
+      "imageUrl": "https://picsum.photos/seed/down-dog-horizontal/1200/675",
       "imageHint": "downward dog"
     },
     {
       "id": "tree-pose-ref",
-      "description": "Professional yoga instructor in Tree pose balance",
-      "imageUrl": "https://picsum.photos/seed/tree-pose-yoga/1200/675",
+      "description": "Yoga instructor in Tree pose",
+      "imageUrl": "https://picsum.photos/seed/tree-pose-horizontal/1200/675",
       "imageHint": "tree pose"
     },
     {
       "id": "plank-ref",
-      "description": "Professional fitness instructor in perfect plank form",
-      "imageUrl": "https://picsum.photos/seed/plank-pose-fitness/1200/675",
+      "description": "Fitness instructor in Plank form",
+      "imageUrl": "https://picsum.photos/seed/plank-pose-horizontal/1200/675",
       "imageHint": "plank pose"
     },
     {
       "id": "cobra-ref",
-      "description": "Professional yoga instructor in Cobra pose stretch",
-      "imageUrl": "https://picsum.photos/seed/cobra-yoga-pose/1200/675",
-      "imageHint": "cobra yoga"
+      "description": "Yoga instructor in Cobra pose",
+      "imageUrl": "https://picsum.photos/seed/cobra-pose-horizontal/1200/675",
+      "imageHint": "cobra pose"
     }
   ]
 }

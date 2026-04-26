@@ -17,7 +17,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "vH_7lV1Q9P0", refImageId: "warrior-2-ref" },
+  { name: "Warrior II", videoId: "4S_9u83W9eU", refImageId: "warrior-2-ref" },
   { name: "Downward Dog", videoId: "602h6_U1YSw", refImageId: "down-dog-ref" },
   { name: "Tree Pose", videoId: "wd7mYPrZ9Yk", refImageId: "tree-pose-ref" },
   { name: "Plank", videoId: "7X6m539S_aU", refImageId: "plank-ref" },
@@ -54,25 +54,28 @@ export default function PoseCoach() {
     setIsSessionComplete(true);
     stopCamera();
     
-    toast({
-      title: "Session Complete!",
-      description: "You've mastered the form for this pose."
-    });
+    // We delay the UI updates to avoid state-during-render issues
+    setTimeout(async () => {
+      toast({
+        title: "Session Complete!",
+        description: "You've mastered the form for this pose."
+      });
 
-    try {
-      const calorieResult = await estimateCalories({
-        exerciseType: "Yoga - " + selectedPose.name,
-        movementIntensity: "medium",
-        durationMinutes: 5,
-        userWeightKg: 70
-      });
-      setCalorieData({
-        calories: calorieResult.estimatedCaloriesBurned,
-        explanation: calorieResult.explanation
-      });
-    } catch (e) {
-      console.error(e);
-    }
+      try {
+        const calorieResult = await estimateCalories({
+          exerciseType: "Yoga - " + selectedPose.name,
+          movementIntensity: "medium",
+          durationMinutes: 5,
+          userWeightKg: 70
+        });
+        setCalorieData({
+          calories: calorieResult.estimatedCaloriesBurned,
+          explanation: calorieResult.explanation
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }, 100);
   }, [isSessionComplete, selectedPose.name, stopCamera]);
 
   useEffect(() => {
@@ -128,7 +131,7 @@ export default function PoseCoach() {
             setIsProcessingAI(false);
           }
         }
-      }, 10000);
+      }, 15000); // Frequency reduced to save tokens and prevent overload
     }
     return () => clearInterval(aiInterval);
   }, [isCameraActive, selectedPose, isSessionComplete, accuracy, feedback]);
@@ -252,7 +255,7 @@ export default function PoseCoach() {
       const analysis = analyzePose(landmarks, selectedPose.name);
       setFeedback(analysis.feedback);
       setAccuracy(analysis.accuracy);
-      if (analysis.accuracy > 85) setProgress(prev => Math.min(prev + 0.2, 100));
+      if (analysis.accuracy > 85) setProgress(prev => Math.min(prev + 0.1, 100));
     } else {
       setFeedback("Step back into frame.");
       setAccuracy(0);
@@ -361,18 +364,25 @@ export default function PoseCoach() {
             )}
           </Card>
 
+          {/* Reference Image - Now placed directly below the tracker */}
           <Card className="overflow-hidden border-none shadow-lg rounded-2xl bg-card">
             <CardHeader className="py-3 px-6 flex flex-row items-center justify-between border-b bg-muted/30">
               <CardTitle className="text-base flex items-center gap-2">
                 <Eye className="h-4 w-4 text-primary" /> Target Alignment Reference
               </CardTitle>
-              <Badge variant="secondary" className="font-mono text-[10px]">{selectedPose.name}</Badge>
+              <Badge variant="secondary" className="font-mono text-[10px] uppercase">{selectedPose.name}</Badge>
             </CardHeader>
             <div className="relative aspect-video w-full bg-muted">
               {refImage && (
-                <Image src={refImage.imageUrl} alt={selectedPose.name} fill className="object-cover" data-ai-hint={refImage.imageHint} />
+                <Image 
+                  src={refImage.imageUrl} 
+                  alt={selectedPose.name} 
+                  fill 
+                  className="object-cover" 
+                  data-ai-hint={refImage.imageHint} 
+                />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-6 flex items-center gap-2">
                 <div className="h-1.5 w-8 bg-accent rounded-full" />
                 <span className="text-white text-xs font-bold uppercase tracking-wider">Ideal Form Guideline</span>
@@ -438,7 +448,7 @@ export default function PoseCoach() {
                 <CardContent className="text-xs text-muted-foreground space-y-2">
                   <p>• Place your device at chest height.</p>
                   <p>• Ensure your entire mat is visible.</p>
-                  <p>• Side-view is best for {selectedPose.name}.</p>
+                  <p>• Side-view is best for most poses.</p>
                 </CardContent>
               </Card>
             </TabsContent>
