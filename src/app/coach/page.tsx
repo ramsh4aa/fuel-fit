@@ -17,11 +17,11 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "4S_9u83W9eU", refImageId: "warrior-2-ref" },
-  { name: "Downward Dog", videoId: "602h6_U1YSw", refImageId: "down-dog-ref" },
-  { name: "Tree Pose", videoId: "wd7mYPrZ9Yk", refImageId: "tree-pose-ref" },
-  { name: "Plank", videoId: "7X6m539S_aU", refImageId: "plank-ref" },
-  { name: "Cobra", videoId: "8n_A8IIdpCc", refImageId: "cobra-ref" }
+  { name: "Warrior II", videoId: "M-8v2I4e2fU", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "j97GUfDltcc", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "0N8p4jXW7Sg", refImageId: "tree-pose-ref" },
+  { name: "Plank", videoId: "y0v_V207qfE", refImageId: "plank-ref" },
+  { name: "Cobra", videoId: "7wGvI9VInoU", refImageId: "cobra-ref" }
 ];
 
 export default function PoseCoach() {
@@ -131,7 +131,7 @@ export default function PoseCoach() {
             setIsProcessingAI(false);
           }
         }
-      }, 15000); // Frequency reduced to save tokens and prevent overload
+      }, 15000);
     }
     return () => clearInterval(aiInterval);
   }, [isCameraActive, selectedPose, isSessionComplete, accuracy, feedback]);
@@ -364,7 +364,6 @@ export default function PoseCoach() {
             )}
           </Card>
 
-          {/* Reference Image - Now placed directly below the tracker */}
           <Card className="overflow-hidden border-none shadow-lg rounded-2xl bg-card">
             <CardHeader className="py-3 px-6 flex flex-row items-center justify-between border-b bg-muted/30">
               <CardTitle className="text-base flex items-center gap-2">
