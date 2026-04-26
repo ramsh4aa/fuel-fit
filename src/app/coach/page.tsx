@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -39,6 +39,48 @@ export default function PoseCoach() {
   const [isSessionComplete, setIsSessionComplete] = useState(false);
   const [calorieData, setCalorieData] = useState<{ calories: number; explanation?: string } | null>(null);
 
+  const stopCamera = useCallback(() => {
+    if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    if (videoRef.current && videoRef.current.srcObject) {
+      (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    setIsCameraActive(false);
+  }, []);
+
+  const handleCompleteSession = useCallback(async () => {
+    if (isSessionComplete) return;
+    setIsSessionComplete(true);
+    stopCamera();
+    
+    toast({
+      title: "Session Complete!",
+      description: "You've mastered the form for this pose."
+    });
+
+    try {
+      const calorieResult = await estimateCalories({
+        exerciseType: "Yoga - " + selectedPose.name,
+        movementIntensity: "medium",
+        durationMinutes: 5,
+        userWeightKg: 70
+      });
+      setCalorieData({
+        calories: calorieResult.estimatedCaloriesBurned,
+        explanation: calorieResult.explanation
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  }, [isSessionComplete, selectedPose.name, stopCamera]);
+
+  // Completion Watcher Effect
+  useEffect(() => {
+    if (progress >= 100 && !isSessionComplete && isCameraActive) {
+      handleCompleteSession();
+    }
+  }, [progress, isSessionComplete, isCameraActive, handleCompleteSession]);
+
   // Load MediaPipe Model
   useEffect(() => {
     async function loadPoseModel() {
@@ -64,14 +106,14 @@ export default function PoseCoach() {
     return () => {
       stopCamera();
     };
-  }, []);
+  }, [stopCamera]);
 
   // Periodic AI Coach Feedback
   useEffect(() => {
     let aiInterval: NodeJS.Timeout;
     if (isCameraActive && !isSessionComplete) {
       aiInterval = setInterval(async () => {
-        if (accuracy > 0 && accuracy < 90) {
+        if (accuracy > 0 && accuracy < 85) {
           setIsProcessingAI(true);
           try {
             const result = await realTimePoseCorrection({
@@ -88,7 +130,7 @@ export default function PoseCoach() {
             setIsProcessingAI(false);
           }
         }
-      }, 7000);
+      }, 8000);
     }
     return () => clearInterval(aiInterval);
   }, [isCameraActive, selectedPose, isSessionComplete, accuracy, feedback]);
@@ -116,21 +158,12 @@ export default function PoseCoach() {
     }
   };
 
-  const stopCamera = () => {
-    if (animationRef.current) cancelAnimationFrame(animationRef.current);
-    if (videoRef.current && videoRef.current.srcObject) {
-      (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
-      videoRef.current.srcObject = null;
-    }
-    setIsCameraActive(false);
-  };
-
   const detectPose = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const landmarker = poseLandmarkerRef.current;
 
-    if (!video || !canvas || !landmarker) {
+    if (!video || !canvas || !landmarker || !video.videoWidth) {
       animationRef.current = requestAnimationFrame(detectPose);
       return;
     }
@@ -157,11 +190,7 @@ export default function PoseCoach() {
       setAccuracy(analysis.accuracy);
       
       if (analysis.accuracy > 85) {
-        setProgress(prev => {
-           const next = prev + 0.1;
-           if (next >= 100) handleCompleteSession();
-           return Math.min(next, 100);
-        });
+        setProgress(prev => Math.min(prev + 0.2, 100));
       }
     } else {
       setFeedback("Body not detected. Step back.");
@@ -174,6 +203,8 @@ export default function PoseCoach() {
   const analyzePose = (landmarks: any[], poseName: string) => {
     const leftShoulder = landmarks[11];
     const rightShoulder = landmarks[12];
+    const leftElbow = landmarks[13];
+    const rightElbow = landmarks[14];
     const leftWrist = landmarks[15];
     const rightWrist = landmarks[16];
     const leftHip = landmarks[23];
@@ -187,51 +218,58 @@ export default function PoseCoach() {
     let tips = [];
 
     if (poseName === "Warrior II") {
-      const armsLevel = Math.abs(leftWrist.y - leftShoulder.y) < 0.15 && Math.abs(rightWrist.y - rightShoulder.y) < 0.15;
-      const kneeBent = Math.abs(leftKnee.x - leftAnkle.x) < 0.2;
-      if (armsLevel) score += 50; else tips.push("Keep arms parallel to ground.");
-      if (kneeBent) score += 50; else tips.push("Bend your front knee deeper.");
-    } else if (poseName === "Tree Pose") {
-      const armsUp = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y;
-      const coreStable = Math.abs(leftShoulder.x - leftHip.x) < 0.1;
-      if (armsUp) score += 50; else tips.push("Raise your hands overhead.");
-      if (coreStable) score += 50; else tips.push("Center your weight.");
-    } else if (poseName === "Downward Dog") {
-       const hipsHigh = leftHip.y < leftShoulder.y;
-       if (hipsHigh) score += 100; else tips.push("Lift your tailbone higher.");
-    } else {
-       score = 60; // Default for others
+      const leftArmStraight = Math.abs(leftWrist.y - leftShoulder.y) < 0.12 && Math.abs(leftElbow.y - leftShoulder.y) < 0.12;
+      const rightArmStraight = Math.abs(rightWrist.y - rightShoulder.y) < 0.12 && Math.abs(rightElbow.y - rightShoulder.y) < 0.12;
+      const shouldersOpen = Math.abs(leftShoulder.y - rightShoulder.y) < 0.08;
+      const frontKneeBent = Math.abs(leftKnee.x - leftAnkle.x) < 0.18;
+
+      if (leftArmStraight) score += 25; else tips.push("Straighten your left arm.");
+      if (rightArmStraight) score += 25; else tips.push("Straighten your right arm.");
+      if (shouldersOpen) score += 25; else tips.push("Keep shoulders level.");
+      if (frontKneeBent) score += 25; else tips.push("Bend your front knee over ankle.");
+    } 
+    else if (poseName === "Tree Pose") {
+      const handsHigh = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y;
+      const bodyUpright = Math.abs(leftShoulder.x - leftHip.x) < 0.15;
+      const standingStable = Math.abs(leftAnkle.x - rightAnkle.x) < 0.35;
+
+      if (handsHigh) score += 35; else tips.push("Raise hands higher.");
+      if (bodyUpright) score += 35; else tips.push("Stay upright.");
+      if (standingStable) score += 30; else tips.push("Find your center.");
+    } 
+    else if (poseName === "Plank") {
+      const shoulderHipAligned = Math.abs(leftShoulder.y - leftHip.y) < 0.18;
+      const hipKneeAligned = Math.abs(leftHip.y - leftKnee.y) < 0.18;
+      const bodyStraight = Math.abs(leftShoulder.y - leftAnkle.y) < 0.35;
+
+      if (shoulderHipAligned) score += 35; else tips.push("Lower your hips.");
+      if (hipKneeAligned) score += 35; else tips.push("Straighten your legs.");
+      if (bodyStraight) score += 30; else tips.push("Keep body in a line.");
+    }
+    else if (poseName === "Downward Dog") {
+      const hipsHigh = leftHip.y < leftShoulder.y && rightHip.y < rightShoulder.y;
+      const armsExtended = leftWrist.y > leftShoulder.y && rightWrist.y > rightShoulder.y;
+      const legsStraight = Math.abs(leftKnee.y - leftAnkle.y) > 0.15;
+
+      if (hipsHigh) score += 35; else tips.push("Lift hips higher.");
+      if (armsExtended) score += 35; else tips.push("Extend arms forward.");
+      if (legsStraight) score += 30; else tips.push("Straighten your legs.");
+    }
+    else if (poseName === "Cobra") {
+      const chestLifted = leftShoulder.y < leftHip.y;
+      const armsSupporting = leftWrist.y > leftShoulder.y;
+      const hipsLow = leftHip.y > leftShoulder.y;
+
+      if (chestLifted) score += 40; else tips.push("Lift chest upward.");
+      if (armsSupporting) score += 30; else tips.push("Hands under shoulders.");
+      if (hipsLow) score += 30; else tips.push("Hips close to floor.");
     }
 
+    const finalScore = Math.min(score, 100);
     return {
-      accuracy: Math.min(score, 100),
-      feedback: tips[0] || "Perfect! Hold this position."
+      accuracy: finalScore,
+      feedback: finalScore >= 85 ? "Excellent posture! Hold it." : (tips[0] || "Adjust slightly.")
     };
-  };
-
-  const handleCompleteSession = async () => {
-    if (isSessionComplete) return;
-    setIsSessionComplete(true);
-    stopCamera();
-    toast({
-      title: "Session Complete!",
-      description: "You've mastered the form for this pose."
-    });
-
-    try {
-      const calorieResult = await estimateCalories({
-        exerciseType: "Yoga - " + selectedPose.name,
-        movementIntensity: "medium",
-        durationMinutes: 5,
-        userWeightKg: 70
-      });
-      setCalorieData({
-        calories: calorieResult.estimatedCaloriesBurned,
-        explanation: calorieResult.explanation
-      });
-    } catch (e) {
-      console.error(e);
-    }
   };
 
   const resetSession = () => {
@@ -263,6 +301,7 @@ export default function PoseCoach() {
                 setSelectedPose(pose);
                 setProgress(0);
                 setAccuracy(0);
+                setAiCoachFeedback(null);
               }}
             >
               {pose.name}
@@ -272,7 +311,6 @@ export default function PoseCoach() {
       </header>
 
       <div className="grid lg:grid-cols-12 gap-6">
-        {/* Main Interaction Area */}
         <div className="lg:col-span-8 space-y-4">
           <Card className="overflow-hidden bg-black aspect-video relative flex items-center justify-center border-none shadow-xl rounded-2xl">
             <video
@@ -316,7 +354,6 @@ export default function PoseCoach() {
               </div>
             )}
 
-            {/* Live HUD */}
             {isCameraActive && (
               <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none z-10">
                 <Badge className="bg-black/40 backdrop-blur-md text-white border-none py-2 px-4 rounded-full">
@@ -331,7 +368,6 @@ export default function PoseCoach() {
               </div>
             )}
 
-            {/* Instant Feedback Overlay */}
             {isCameraActive && accuracy > 0 && (
               <div className={cn(
                 "absolute bottom-6 left-1/2 -translate-x-1/2 w-[90%] backdrop-blur-md text-white p-4 rounded-2xl flex items-center gap-4 transition-all duration-300 z-10",
@@ -346,7 +382,6 @@ export default function PoseCoach() {
             )}
           </Card>
 
-          {/* AI Coach Detailed Feedback */}
           {aiCoachFeedback && (
             <Card className="bg-accent/5 border-accent/20">
               <CardContent className="p-4 flex gap-4">
@@ -369,7 +404,6 @@ export default function PoseCoach() {
           )}
         </div>
 
-        {/* Sidebar: Progress & Video Guide */}
         <div className="lg:col-span-4 space-y-6">
           <Tabs defaultValue="progress" className="w-full">
             <TabsList className="grid w-full grid-cols-2 rounded-xl h-12">
@@ -380,9 +414,7 @@ export default function PoseCoach() {
             <TabsContent value="progress" className="space-y-4 mt-4">
               <Card className="rounded-2xl">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    Accuracy Meter
-                  </CardTitle>
+                  <CardTitle className="text-lg flex items-center gap-2">Accuracy Meter</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2 text-center py-4">
@@ -410,7 +442,7 @@ export default function PoseCoach() {
                     <li>Stand 5-7 feet away from the camera.</li>
                     <li>Ensure your full body is in the frame.</li>
                     <li>Wear high-contrast clothing if possible.</li>
-                    <li>Hold steady for 10 seconds to lock accuracy.</li>
+                    <li>Maintain form to fill the progress bar.</li>
                   </ul>
                 </CardContent>
               </Card>
@@ -436,9 +468,7 @@ export default function PoseCoach() {
           </Tabs>
 
           <style jsx global>{`
-            .mirror-x {
-              transform: scaleX(-1);
-            }
+            .mirror-x { transform: scaleX(-1); }
           `}</style>
         </div>
       </div>

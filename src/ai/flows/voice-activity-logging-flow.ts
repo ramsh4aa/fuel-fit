@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for voice-based activity logging.
@@ -44,7 +45,7 @@ const VoiceActivityOutputSchema = z.discriminatedUnion('activityType', [
 export type VoiceActivityInput = z.infer<typeof VoiceActivityInputSchema>;
 export type VoiceActivityOutput = z.infer<typeof VoiceActivityOutputSchema>;
 
-const prompt = ai.definePrompt({
+const loggingPrompt = ai.definePrompt({
   name: 'voiceActivityLoggingPrompt',
   input: { schema: VoiceActivityInputSchema },
   output: { schema: VoiceActivityOutputSchema },
@@ -65,7 +66,7 @@ const voiceActivityLoggingFlow = ai.defineFlow(
     outputSchema: VoiceActivityOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await loggingPrompt(input);
     if (!output) throw new Error('No output from activity logging model');
     return output;
   }
