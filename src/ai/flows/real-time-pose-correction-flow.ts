@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for providing real-time AI pose coaching feedback.
@@ -40,7 +41,7 @@ const prompt = ai.definePrompt({
 
 The user is currently attempting the "{{{targetPoseName}}}" pose.
 
-Based on the analysis: "{{{userPoseDescription}}}", please provide concise, actionable feedback and identify specific body parts that need correction.`,
+Based on the analysis: "{{{userPoseDescription}}}", please provide concise, actionable feedback and identify specific body parts that need correction. Keep instructions short as the user is actively practicing.`,
 });
 
 const realTimePoseCorrectionFlow = ai.defineFlow(
