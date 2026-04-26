@@ -38,32 +38,32 @@
     },
     {
       "id": "warrior-2-ref",
-      "description": "Reference for Warrior II pose showing horizontal alignment",
-      "imageUrl": "https://picsum.photos/seed/warrior2-ref-99/1200/675",
+      "description": "Professional yoga instructor in Warrior II pose",
+      "imageUrl": "https://picsum.photos/seed/warrior-2-yoga-pose/1200/675",
       "imageHint": "warrior pose"
     },
     {
       "id": "down-dog-ref",
-      "description": "Reference for Downward Dog pose showing triangle shape",
-      "imageUrl": "https://picsum.photos/seed/downdog-ref-99/1200/675",
+      "description": "Professional yoga instructor in Downward Facing Dog pose",
+      "imageUrl": "https://picsum.photos/seed/downward-dog-yoga-pose/1200/675",
       "imageHint": "downward dog"
     },
     {
       "id": "tree-pose-ref",
-      "description": "Reference for Tree Pose showing balance",
-      "imageUrl": "https://picsum.photos/seed/tree-ref-99/1200/675",
+      "description": "Professional yoga instructor in Tree pose balance",
+      "imageUrl": "https://picsum.photos/seed/tree-pose-yoga/1200/675",
       "imageHint": "tree pose"
     },
     {
       "id": "plank-ref",
-      "description": "Reference for Plank pose showing straight body",
-      "imageUrl": "https://picsum.photos/seed/plank-ref-99/1200/675",
-      "imageHint": "plank exercise"
+      "description": "Professional fitness instructor in perfect plank form",
+      "imageUrl": "https://picsum.photos/seed/plank-pose-fitness/1200/675",
+      "imageHint": "plank pose"
     },
     {
       "id": "cobra-ref",
-      "description": "Reference for Cobra pose showing back extension",
-      "imageUrl": "https://picsum.photos/seed/cobra-ref-99/1200/675",
+      "description": "Professional yoga instructor in Cobra pose stretch",
+      "imageUrl": "https://picsum.photos/seed/cobra-yoga-pose/1200/675",
       "imageHint": "cobra yoga"
     }
   ]

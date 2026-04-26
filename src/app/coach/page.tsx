@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2, Info, Eye, Play } from "lucide-react";
+import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2, Info, Eye, Play, Zap } from "lucide-react";
 import { realTimePoseCorrection } from "@/ai/flows/real-time-pose-correction-flow";
 import { estimateCalories } from "@/ai/flows/automated-calorie-tracking-flow";
 import { cn } from "@/lib/utils";
@@ -17,9 +17,9 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "4f4y7v_6IEY", refImageId: "warrior-2-ref" },
-  { name: "Downward Dog", videoId: "j97HKoSTrSg", refImageId: "down-dog-ref" },
-  { name: "Tree Pose", videoId: "3_S8rE1v2yE", refImageId: "tree-pose-ref" },
+  { name: "Warrior II", videoId: "vH_7lV1Q9P0", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "602h6_U1YSw", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "wd7mYPrZ9Yk", refImageId: "tree-pose-ref" },
   { name: "Plank", videoId: "7X6m539S_aU", refImageId: "plank-ref" },
   { name: "Cobra", videoId: "8n_A8IIdpCc", refImageId: "cobra-ref" }
 ];
