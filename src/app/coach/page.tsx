@@ -17,11 +17,11 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "K7uID9lG8s0", refImageId: "warrior-2-ref" },
-  { name: "Downward Dog", videoId: "5m0f_FEn_9s", refImageId: "down-dog-ref" },
-  { name: "Tree Pose", videoId: "yVE4Z08Xm7U", refImageId: "tree-pose-ref" },
-  { name: "Plank", videoId: "7P_mBv_U-88", refImageId: "plank-ref" },
-  { name: "Cobra", videoId: "jM1Wd6B7G_M", refImageId: "cobra-ref" }
+  { name: "Warrior II", videoId: "4Pkocv0_j_8", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "j97H6S6L2is", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "wdln9uLh_k", refImageId: "tree-pose-ref" },
+  { name: "Plank", videoId: "pSHjTRCQxIw", refImageId: "plank-ref" },
+  { name: "Cobra", videoId: "fOdrW7nf9_Y", refImageId: "cobra-ref" }
 ];
 
 export default function PoseCoach() {
@@ -47,11 +47,6 @@ export default function PoseCoach() {
       videoRef.current.srcObject = null;
     }
     setIsCameraActive(false);
-  }, []);
-
-  const handleCompleteSession = useCallback(async () => {
-    // We move side effects into useEffect to avoid the "Cannot update component while rendering" error
-    // but the logic to trigger the completion can be checked in detectPose or an effect.
   }, []);
 
   // Effect to handle session completion when progress reaches 100
@@ -307,6 +302,7 @@ export default function PoseCoach() {
 
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
+          {/* Tracker Card */}
           <Card className="overflow-hidden bg-black aspect-video relative flex items-center justify-center border-none shadow-xl rounded-2xl">
             <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover mirror-x" playsInline muted />
             <canvas ref={canvasRef} className="absolute inset-0 w-full h-full object-cover mirror-x" />
@@ -366,6 +362,7 @@ export default function PoseCoach() {
             )}
           </Card>
 
+          {/* Reference Alignment Image - Directly Below Tracker */}
           <Card className="overflow-hidden border-none shadow-lg rounded-2xl bg-card">
             <CardHeader className="py-3 px-6 flex flex-row items-center justify-between border-b bg-muted/30">
               <CardTitle className="text-base flex items-center gap-2">
