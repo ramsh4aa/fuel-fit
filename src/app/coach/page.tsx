@@ -17,11 +17,11 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "dhN9G1U_t9A", refImageId: "warrior-2-ref" },
-  { name: "Downward Dog", videoId: "6pG6u4N1j3Y", refImageId: "down-dog-ref" },
-  { name: "Tree Pose", videoId: "wdln9lY7pNo", refImageId: "tree-pose-ref" },
-  { name: "Plank", videoId: "Pv_V71o1P4k", refImageId: "plank-ref" },
-  { name: "Cobra", videoId: "fOdrW7nf9gw", refImageId: "cobra-ref" }
+  { name: "Warrior II", videoId: "K7uID9lG8s0", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "5m0f_FEn_9s", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "yVE4Z08Xm7U", refImageId: "tree-pose-ref" },
+  { name: "Plank", videoId: "7P_mBv_U-88", refImageId: "plank-ref" },
+  { name: "Cobra", videoId: "jM1Wd6B7G_M", refImageId: "cobra-ref" }
 ];
 
 export default function PoseCoach() {
@@ -50,36 +50,41 @@ export default function PoseCoach() {
   }, []);
 
   const handleCompleteSession = useCallback(async () => {
-    if (isSessionComplete) return;
-    setIsSessionComplete(true);
-    stopCamera();
-    
-    toast({
-      title: "Session Complete!",
-      description: "You've mastered the form for this pose."
-    });
+    // We move side effects into useEffect to avoid the "Cannot update component while rendering" error
+    // but the logic to trigger the completion can be checked in detectPose or an effect.
+  }, []);
 
-    try {
-      const calorieResult = await estimateCalories({
-        exerciseType: "Yoga - " + selectedPose.name,
-        movementIntensity: "medium",
-        durationMinutes: 5,
-        userWeightKg: 70
-      });
-      setCalorieData({
-        calories: calorieResult.estimatedCaloriesBurned,
-        explanation: calorieResult.explanation
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  }, [isSessionComplete, selectedPose.name, stopCamera]);
-
+  // Effect to handle session completion when progress reaches 100
   useEffect(() => {
     if (progress >= 100 && !isSessionComplete && isCameraActive) {
-      handleCompleteSession();
+      setIsSessionComplete(true);
+      stopCamera();
+      
+      toast({
+        title: "Session Complete!",
+        description: "You've mastered the form for this pose."
+      });
+
+      // Fetch AI calorie tracking
+      const getCalories = async () => {
+        try {
+          const result = await estimateCalories({
+            exerciseType: "Yoga - " + selectedPose.name,
+            movementIntensity: "medium",
+            durationMinutes: 5,
+            userWeightKg: 70
+          });
+          setCalorieData({
+            calories: result.estimatedCaloriesBurned,
+            explanation: result.explanation
+          });
+        } catch (e) {
+          console.error("Calorie tracking error:", e);
+        }
+      };
+      getCalories();
     }
-  }, [progress, isSessionComplete, isCameraActive, handleCompleteSession]);
+  }, [progress, isSessionComplete, isCameraActive, selectedPose.name, stopCamera]);
 
   useEffect(() => {
     async function loadPoseModel() {

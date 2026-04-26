@@ -39,31 +39,31 @@
     {
       "id": "warrior-2-ref",
       "description": "Yoga instructor in Warrior II pose",
-      "imageUrl": "https://picsum.photos/seed/warrior-yoga/1280/720",
+      "imageUrl": "https://picsum.photos/seed/warrior-pose-horizontal/1280/720",
       "imageHint": "warrior pose"
     },
     {
       "id": "down-dog-ref",
       "description": "Yoga instructor in Downward Dog pose",
-      "imageUrl": "https://picsum.photos/seed/down-dog-yoga/1280/720",
+      "imageUrl": "https://picsum.photos/seed/down-dog-horizontal/1280/720",
       "imageHint": "downward-dog"
     },
     {
       "id": "tree-pose-ref",
       "description": "Yoga instructor in Tree pose",
-      "imageUrl": "https://picsum.photos/seed/tree-yoga/1280/720",
+      "imageUrl": "https://picsum.photos/seed/yoga-tree-alignment/1280/720",
       "imageHint": "tree pose"
     },
     {
       "id": "plank-ref",
       "description": "Fitness instructor in Plank form",
-      "imageUrl": "https://picsum.photos/seed/plank-fitness/1280/720",
+      "imageUrl": "https://picsum.photos/seed/plank-horizontal/1280/720",
       "imageHint": "fitness plank"
     },
     {
       "id": "cobra-ref",
       "description": "Yoga instructor in Cobra pose",
-      "imageUrl": "https://picsum.photos/seed/cobra-yoga/1280/720",
+      "imageUrl": "https://picsum.photos/seed/cobra-horizontal/1280/720",
       "imageHint": "cobra pose"
     }
   ]
