@@ -35,6 +35,36 @@
       "description": "User profile avatar",
       "imageUrl": "https://picsum.photos/seed/user1/200/200",
       "imageHint": "person portrait"
+    },
+    {
+      "id": "warrior-2-ref",
+      "description": "Reference for Warrior II pose",
+      "imageUrl": "https://picsum.photos/seed/warrior2ref/1200/675",
+      "imageHint": "warrior pose"
+    },
+    {
+      "id": "down-dog-ref",
+      "description": "Reference for Downward Dog pose",
+      "imageUrl": "https://picsum.photos/seed/downdogref/1200/675",
+      "imageHint": "yoga dog"
+    },
+    {
+      "id": "tree-pose-ref",
+      "description": "Reference for Tree Pose",
+      "imageUrl": "https://picsum.photos/seed/treeref/1200/675",
+      "imageHint": "tree pose"
+    },
+    {
+      "id": "plank-ref",
+      "description": "Reference for Plank pose",
+      "imageUrl": "https://picsum.photos/seed/plankref/1200/675",
+      "imageHint": "plank exercise"
+    },
+    {
+      "id": "cobra-ref",
+      "description": "Reference for Cobra pose",
+      "imageUrl": "https://picsum.photos/seed/cobraref/1200/675",
+      "imageHint": "cobra stretch"
     }
   ]
 }

@@ -3,23 +3,25 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2, Info } from "lucide-react";
+import { Video, VideoOff, CheckCircle2, AlertCircle, RefreshCw, Volume2, Info, Eye } from "lucide-react";
 import { realTimePoseCorrection } from "@/ai/flows/real-time-pose-correction-flow";
 import { estimateCalories } from "@/ai/flows/automated-calorie-tracking-flow";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { PoseLandmarker, FilesetResolver, DrawingUtils } from "@mediapipe/tasks-vision";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Image from "next/image";
 
 const YOGA_POSES = [
-  { name: "Warrior II", videoId: "n4pByi9_Xf0" },
-  { name: "Downward Dog", videoId: "j97Z-O9j7Yw" },
-  { name: "Tree Pose", videoId: "wdln9qWYloU" },
-  { name: "Plank", videoId: "TvxNkmjdhMM" },
-  { name: "Cobra", videoId: "fOdrW7nf9gw" }
+  { name: "Warrior II", videoId: "bSTvE6G_Wps", refImageId: "warrior-2-ref" },
+  { name: "Downward Dog", videoId: "6fMAt6u2C-U", refImageId: "down-dog-ref" },
+  { name: "Tree Pose", videoId: "wdln9qWYloU", refImageId: "tree-pose-ref" },
+  { name: "Plank", videoId: "TvxNkmjdhMM", refImageId: "plank-ref" },
+  { name: "Cobra", videoId: "fOdrW7nf9gw", refImageId: "cobra-ref" }
 ];
 
 export default function PoseCoach() {
@@ -130,7 +132,7 @@ export default function PoseCoach() {
             setIsProcessingAI(false);
           }
         }
-      }, 8000);
+      }, 10000); // Slower interval for better UX
     }
     return () => clearInterval(aiInterval);
   }, [isCameraActive, selectedPose, isSessionComplete, accuracy, feedback]);
@@ -281,6 +283,8 @@ export default function PoseCoach() {
     startCamera();
   };
 
+  const refImage = PlaceHolderImages.find(img => img.id === selectedPose.refImageId);
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-10">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -311,7 +315,8 @@ export default function PoseCoach() {
       </header>
 
       <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 space-y-6">
+          {/* Tracker Rectangle */}
           <Card className="overflow-hidden bg-black aspect-video relative flex items-center justify-center border-none shadow-xl rounded-2xl">
             <video
               ref={videoRef}
@@ -382,8 +387,32 @@ export default function PoseCoach() {
             )}
           </Card>
 
+          {/* Reference Image - Horizontal, Same Dimensions as Tracker */}
+          <Card className="overflow-hidden border-none shadow-lg rounded-2xl">
+            <CardHeader className="bg-muted/30 py-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Eye className="h-4 w-4 text-primary" /> Target Alignment Reference
+              </CardTitle>
+            </CardHeader>
+            <div className="relative aspect-video w-full bg-muted">
+              {refImage && (
+                <Image 
+                  src={refImage.imageUrl} 
+                  alt={refImage.description} 
+                  fill 
+                  className="object-cover"
+                  data-ai-hint={refImage.imageHint}
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+              <Badge className="absolute bottom-4 left-4 bg-white/90 text-primary border-none">
+                IDEAL {selectedPose.name.toUpperCase()} FORM
+              </Badge>
+            </div>
+          </Card>
+
           {aiCoachFeedback && (
-            <Card className="bg-accent/5 border-accent/20">
+            <Card className="bg-accent/5 border-accent/20 rounded-2xl">
               <CardContent className="p-4 flex gap-4">
                 <div className="bg-accent/20 p-3 rounded-full h-fit">
                   <Volume2 className="h-5 w-5 text-accent" />
@@ -449,11 +478,12 @@ export default function PoseCoach() {
             </TabsContent>
 
             <TabsContent value="guide" className="mt-4">
+              {/* YouTube Guide - Horizontal (16:9) matching tracker aspect */}
               <Card className="rounded-2xl overflow-hidden border-none shadow-lg">
-                <div className="aspect-[9/16] w-full">
+                <div className="aspect-video w-full bg-black">
                    <iframe
                     className="w-full h-full"
-                    src={`https://www.youtube.com/embed/${selectedPose.videoId}?autoplay=1&mute=1&loop=1&playlist=${selectedPose.videoId}`}
+                    src={`https://www.youtube.com/embed/${selectedPose.videoId}?autoplay=0&mute=1&loop=1&playlist=${selectedPose.videoId}`}
                     title="Yoga Pose Guide"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
