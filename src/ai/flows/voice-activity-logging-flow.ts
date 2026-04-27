@@ -1,16 +1,13 @@
-
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for voice-based activity logging.
  * It converts a transcribed voice message into a structured log entry.
+ *
+ * - logVoiceActivity - A function that handles the voice activity logging process.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-const VoiceActivityInputSchema = z.object({
-  voiceTranscript: z.string().describe('The transcribed voice message describing a meal, workout, or daily activity.'),
-});
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
 
 const MealLogSchema = z.object({
   activityType: z.literal('meal'),
@@ -42,20 +39,24 @@ const VoiceActivityOutputSchema = z.discriminatedUnion('activityType', [
   OtherActivityLogSchema,
 ]);
 
+const VoiceActivityInputSchema = z.object({
+  voiceTranscript: z.string().describe('The transcribed voice message describing a meal, workout, or daily activity.'),
+});
+
+/**
+ * Types for the flow, exported to be used by the client.
+ */
 export type VoiceActivityInput = z.infer<typeof VoiceActivityInputSchema>;
 export type VoiceActivityOutput = z.infer<typeof VoiceActivityOutputSchema>;
 
 const loggingPrompt = ai.definePrompt({
   name: 'voiceActivityLoggingPrompt',
-  input: { schema: VoiceActivityInputSchema },
-  output: { schema: VoiceActivityOutputSchema },
-  prompt: `You are an AI assistant designed to log daily activities from spoken descriptions. 
-Your task is to analyze the provided voice transcript and extract structured information about meals, workouts, or other daily activities.
+  input: {schema: VoiceActivityInputSchema},
+  output: {schema: VoiceActivityOutputSchema},
+  prompt: `You are an AI wellness assistant. Analyze the transcript and extract structured log data.
+Identify if it is a meal, a workout, or another activity.
 
-Identify the activity type (meal, workout, or other) and populate the corresponding fields.
-The 'description' field should always contain the original voice transcript.
-
-Voice Transcript: "{{{voiceTranscript}}}"`,
+Transcript: "{{{voiceTranscript}}}"`,
 });
 
 const voiceActivityLoggingFlow = ai.defineFlow(
@@ -64,16 +65,17 @@ const voiceActivityLoggingFlow = ai.defineFlow(
     inputSchema: VoiceActivityInputSchema,
     outputSchema: VoiceActivityOutputSchema,
   },
-  async (input) => {
-    const { output } = await loggingPrompt(input);
-    if (!output) throw new Error('No output from activity logging model');
+  async input => {
+    const {output} = await loggingPrompt(input);
+    if (!output) {
+      throw new Error('Failed to process voice activity. The model returned no output.');
+    }
     return output;
   }
 );
 
 /**
- * Wrapper for the voice activity logging flow.
- * Next.js Server Actions must only export asynchronous functions.
+ * Server Action to log voice activity.
  */
 export async function logVoiceActivity(input: VoiceActivityInput): Promise<VoiceActivityOutput> {
   return await voiceActivityLoggingFlow(input);

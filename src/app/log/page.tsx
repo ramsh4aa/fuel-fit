@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { History, Loader2, Utensils, Activity, PlusCircle, CheckCircle2, Send } from "lucide-react";
+import { History, Loader2, Utensils, Activity, PlusCircle, CheckCircle2, Send, Mic, MicOff } from "lucide-react";
 import { logVoiceActivity } from "@/ai/flows/voice-activity-logging-flow";
 import type { VoiceActivityOutput } from "@/ai/flows/voice-activity-logging-flow";
 import { toast } from "@/hooks/use-toast";
@@ -15,6 +15,7 @@ export default function VoiceLogger() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [recentLogs, setRecentLogs] = useState<VoiceActivityOutput[]>([]);
   const [isRecording, setIsRecording] = useState(false);
+  const [recognition, setRecognition] = useState<any>(null);
 
   const handleLogActivity = async () => {
     if (!transcript.trim()) {
@@ -29,7 +30,7 @@ export default function VoiceLogger() {
     setIsProcessing(true);
     try {
       const result = await logVoiceActivity({ voiceTranscript: transcript });
-      setRecentLogs([result, ...recentLogs]);
+      setRecentLogs(prev => [result, ...prev]);
       setTranscript("");
       toast({
         title: "Activity logged!",
@@ -38,8 +39,8 @@ export default function VoiceLogger() {
     } catch (error) {
       console.error(error);
       toast({
-        title: "Error",
-        description: "Failed to process activity log. Please try again.",
+        title: "Processing Error",
+        description: "AI failed to categorize your input. Please try again with more detail.",
         variant: "destructive"
       });
     } finally {
@@ -47,85 +48,137 @@ export default function VoiceLogger() {
     }
   };
 
-  const toggleRecording = () => {
-    if (!isRecording) {
-      setIsRecording(true);
-    } else {
+  const toggleRecording = useCallback(() => {
+    if (isRecording) {
+      recognition?.stop();
       setIsRecording(false);
-      const simulations = [
-        "I just finished a 30 minute high intensity yoga session with sun salutations and warrior poses.",
-        "I had a bowl of oatmeal with blueberries and a cup of coffee for breakfast.",
-        "Walked the dog for 20 minutes around the park.",
-        "I ate a chicken salad with avocado and balsamic dressing for lunch."
-      ];
-      setTranscript(simulations[Math.floor(Math.random() * simulations.length)]);
+      return;
     }
-  };
+
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
+      toast({
+        title: "Browser Not Supported",
+        description: "Speech recognition is not available in your browser. Please try Chrome.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const rec = new SpeechRecognition();
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = "en-US";
+
+    rec.onstart = () => {
+      setIsRecording(true);
+    };
+
+    rec.onresult = (event: any) => {
+      const current = event.results[event.results.length - 1][0].transcript;
+      setTranscript(current);
+    };
+
+    rec.onerror = (event: any) => {
+      console.error("Speech recognition error:", event.error);
+      setIsRecording(false);
+      toast({
+        title: "Microphone Error",
+        description: "Could not access microphone. Please check your browser permissions.",
+        variant: "destructive"
+      });
+    };
+
+    rec.onend = () => {
+      setIsRecording(false);
+    };
+
+    rec.start();
+    setRecognition(rec);
+  }, [isRecording, recognition]);
 
   return (
-    <div className="space-y-8 max-w-2xl mx-auto">
+    <div className="space-y-8 max-w-2xl mx-auto pb-20">
       <header className="space-y-2 text-center">
         <h1 className="text-3xl font-bold text-primary">Voice Activity Log</h1>
-        <p className="text-muted-foreground">Just say what you did or ate, and our AI will track it for you.</p>
+        <p className="text-muted-foreground">Log your meals and workouts using your voice.</p>
       </header>
 
-      <Card className="shadow-lg border-none">
+      <Card className="shadow-lg border-none overflow-hidden">
         <CardContent className="p-6 space-y-6">
           <div className="relative">
             <Textarea
-              placeholder="Example: 'I had two avocados and a protein shake for breakfast' or 'Just finished a 45 minute power yoga flow'."
-              className="min-h-[150px] text-lg resize-none p-6 pb-16 focus-visible:ring-accent border-muted bg-muted/30"
+              placeholder="e.g., 'I had a salmon salad for lunch' or 'Just finished 30 minutes of cardio at high intensity'"
+              className="min-h-[180px] text-lg resize-none p-6 pb-20 focus-visible:ring-accent border-muted bg-muted/20 rounded-2xl"
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
             />
-            <div className="absolute bottom-4 left-6 right-6 flex justify-between items-center">
+            <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center">
               <Button 
                 variant={isRecording ? "destructive" : "secondary"} 
                 size="sm" 
-                className="rounded-full group"
+                className="rounded-full px-6 h-10 transition-all active:scale-95"
                 onClick={toggleRecording}
               >
-                <div className={`h-3 w-3 rounded-full mr-2 ${isRecording ? 'bg-white animate-pulse' : 'bg-destructive'}`} />
-                {isRecording ? "Stop Recording" : "Tap to Speak"}
+                {isRecording ? (
+                  <>
+                    <MicOff className="h-4 w-4 mr-2" /> Stop Recording
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-4 w-4 mr-2" /> Start Voice
+                  </>
+                )}
               </Button>
-              <span className="text-xs text-muted-foreground font-medium">
-                {transcript.length} characters
+              <span className="text-xs text-muted-foreground font-mono">
+                {transcript.length} chars
               </span>
             </div>
           </div>
 
           <Button 
-            className="w-full h-12 bg-primary text-white hover:bg-primary/90" 
-            disabled={isProcessing || !transcript}
+            className="w-full h-12 bg-primary text-white hover:bg-primary/90 text-lg font-bold rounded-xl" 
+            disabled={isProcessing || !transcript.trim()}
             onClick={handleLogActivity}
           >
             {isProcessing ? (
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Processing AI...
+              </>
             ) : (
-              <Send className="mr-2 h-5 w-5" />
+              <>
+                <Send className="mr-2 h-5 w-5" /> Log Activity
+              </>
             )}
-            Process Activity
           </Button>
         </CardContent>
       </Card>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-bold flex items-center gap-2">
-          <History className="h-5 w-5 text-accent" /> Recent Activity
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-xl font-bold flex items-center gap-2">
+            <History className="h-5 w-5 text-accent" /> Recent Logs
+          </h3>
+          <Badge variant="outline" className="text-[10px]">{recentLogs.length} entries</Badge>
+        </div>
         
         {recentLogs.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed rounded-xl border-muted bg-muted/10">
-            <p className="text-muted-foreground">No recent activity logged yet.</p>
+          <div className="text-center py-16 border-2 border-dashed rounded-3xl border-muted bg-muted/5">
+            <p className="text-muted-foreground italic">No activities logged today yet.</p>
           </div>
         ) : (
           <div className="space-y-4">
             {recentLogs.map((log, index) => (
-              <Card key={index} className="overflow-hidden animate-in slide-in-from-left duration-300">
+              <Card key={index} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-shadow rounded-2xl">
                 <CardContent className="p-0">
-                  <div className="flex">
-                    <div className={`w-2 ${log.activityType === 'meal' ? 'bg-orange-400' : log.activityType === 'workout' ? 'bg-accent' : 'bg-primary'}`} />
-                    <div className="p-4 flex-1 space-y-3">
+                  <div className="flex min-h-[100px]">
+                    <div className={`w-2 ${
+                      log.activityType === 'meal' ? 'bg-orange-400' : 
+                      log.activityType === 'workout' ? 'bg-accent' : 
+                      'bg-blue-400'
+                    }`} />
+                    <div className="p-5 flex-1 space-y-4">
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-2">
                           {log.activityType === 'meal' ? (
@@ -133,40 +186,39 @@ export default function VoiceLogger() {
                           ) : log.activityType === 'workout' ? (
                             <Activity className="h-4 w-4 text-accent" />
                           ) : (
-                            <PlusCircle className="h-4 w-4 text-primary" />
+                            <PlusCircle className="h-4 w-4 text-blue-500" />
                           )}
-                          <span className="font-bold uppercase text-xs tracking-wider">{log.activityType} LOG</span>
+                          <span className="font-black uppercase text-[10px] tracking-widest text-muted-foreground">
+                            {log.activityType} Entry
+                          </span>
                         </div>
-                        <span className="text-[10px] text-muted-foreground">JUST NOW</span>
+                        <CheckCircle2 className="h-5 w-5 text-accent opacity-50" />
                       </div>
                       
-                      <p className="text-sm font-medium italic text-muted-foreground">"{log.description}"</p>
+                      <p className="text-sm font-medium leading-relaxed">"{log.description}"</p>
                       
-                      <div className="flex flex-wrap gap-2 pt-2 border-t">
+                      <div className="flex flex-wrap gap-2">
                         {log.activityType === 'meal' && (
                           <>
-                            <Badge variant="outline">{log.mealType}</Badge>
-                            {log.foodItems.map((item, i) => <Badge key={i} variant="secondary">{item}</Badge>)}
-                            {log.estimatedCalories && <Badge className="bg-orange-100 text-orange-700 hover:bg-orange-100">{log.estimatedCalories} kcal</Badge>}
+                            <Badge className="bg-orange-50 text-orange-700 hover:bg-orange-50 border-orange-100">{log.mealType}</Badge>
+                            {log.foodItems.map((item, i) => <Badge key={i} variant="secondary" className="bg-muted/50 font-normal">{item}</Badge>)}
+                            {log.estimatedCalories && <Badge className="bg-primary/10 text-primary hover:bg-primary/10 border-primary/20">{log.estimatedCalories} kcal</Badge>}
                           </>
                         )}
                         {log.activityType === 'workout' && (
                           <>
-                            <Badge variant="outline">{log.workoutType}</Badge>
-                            <Badge variant="secondary">{log.durationMinutes} mins</Badge>
-                            <Badge className="bg-green-100 text-green-700 hover:bg-green-100 uppercase text-[10px]">{log.intensity} Intensity</Badge>
+                            <Badge className="bg-accent/10 text-accent hover:bg-accent/10 border-accent/20">{log.workoutType}</Badge>
+                            <Badge variant="secondary" className="bg-muted/50">{log.durationMinutes} mins</Badge>
+                            <Badge variant="outline" className="border-accent text-accent uppercase text-[9px] font-bold">{log.intensity} Intensity</Badge>
                           </>
                         )}
                         {log.activityType === 'other' && (
                           <>
-                            <Badge variant="outline">{log.category}</Badge>
-                            {log.notes && <p className="text-xs text-muted-foreground">{log.notes}</p>}
+                            <Badge className="bg-blue-50 text-blue-700 hover:bg-blue-50 border-blue-100">{log.category}</Badge>
+                            {log.notes && <p className="text-xs text-muted-foreground col-span-full">{log.notes}</p>}
                           </>
                         )}
                       </div>
-                    </div>
-                    <div className="flex items-center px-4">
-                       <CheckCircle2 className="h-6 w-6 text-accent" />
                     </div>
                   </div>
                 </CardContent>
