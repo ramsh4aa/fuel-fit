@@ -3,7 +3,7 @@
     {
       "id": "hero-yoga",
       "description": "Person doing yoga in a bright studio",
-      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&h=675&fit=crop",
+      "imageUrl": "https://images.unsplash.com/photo-1749633601072-9b2ff0e6f167?w=1200&h=675&fit=crop",
       "imageHint": "yoga studio"
     },
     {
@@ -39,14 +39,14 @@
     {
       "id": "warrior-2-ref",
       "description": "Yoga instructor in Warrior II pose",
-      "imageUrl": "https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?w=1280&h=720&fit=crop",
+      "imageUrl": "https://images.unsplash.com/photo-1767611131739-a009e323f62f?w=1280&h=720&fit=crop",
       "imageHint": "warrior pose"
     },
     {
       "id": "down-dog-ref",
       "description": "Yoga instructor in Downward Dog pose",
-      "imageUrl": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1280&h=720&fit=crop",
-      "imageHint": "downward dog"
+      "imageUrl": "https://images.unsplash.com/photo-1767611115570-92e679b820ed?w=1280&h=720&fit=crop",
+      "imageHint": "downward-dog"
     },
     {
       "id": "tree-pose-ref",
